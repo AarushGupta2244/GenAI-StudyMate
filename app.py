@@ -13,11 +13,10 @@ from utils.helpers import format_timestamp, truncate_text
 
 st.set_page_config(
     page_title=APP_NAME,
-    page_icon="🎓",
+    page_icon="assets/studymate_app_icon.png",
     layout="wide",
     initial_sidebar_state="expanded"
 )
-
 
 # ---------------- DATABASE INITIALIZATION ----------------
 
@@ -171,22 +170,20 @@ st.markdown("""
 # ---------------- SIDEBAR ----------------
 
 with st.sidebar:
-    st.markdown("## 🎓 StudyMate")
-    st.caption("Your AI Learning Companion")
+    st.image("assets/studymate_logo.png", use_container_width=True)
     st.divider()
 
     st.markdown("### 📚 Study Tools")
-    st.caption("Use the pages in the sidebar to access all features.")
+    st.caption("Your AI-powered learning workspace.")
 
     st.divider()
     st.caption(f"Version {APP_VERSION}")
 
-
-# ---------------- DASHBOARD HEADER ----------------
+# ---------------- DASHBOARD HEADER --------------
 
 st.markdown(f"""
 <div class="hero">
-    <h1>🎓 Welcome to {APP_NAME}</h1>
+    <h1>Welcome to {APP_NAME}</h1>
     <p>{APP_TAGLINE}</p>
     <p>Learn smarter. Prepare faster. Achieve more.</p>
 </div>
