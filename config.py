@@ -19,7 +19,7 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 DATABASE_PATH = os.path.join("data", "studymate.db")
 
 MAX_FILE_SIZE_MB = 20
-MAX_PDF_PAGES = 100
+MAX_PDF_PAGES = 200
 SUPPORTED_FILE_TYPES = ["pdf"]
 
 DEFAULT_TEMPERATURE = 0.7
