@@ -1,19 +1,14 @@
+?variant="standard" id="83621"}
+```python
 from io import BytesIO
 from pypdf import PdfReader
+from pptx import Presentation
 
 from config import MAX_PDF_PAGES
 
 
 def extract_pdf_text(uploaded_file):
-    """
-    Extract text from an uploaded PDF file.
-
-    Args:
-        uploaded_file: Streamlit UploadedFile object.
-
-    Returns:
-        tuple: (extracted_text, total_pages)
-    """
+    """Extract text from an uploaded PDF file."""
 
     try:
         pdf_bytes = uploaded_file.getvalue()
@@ -55,10 +50,70 @@ def extract_pdf_text(uploaded_file):
         ) from error
 
 
+def extract_pptx_text(uploaded_file):
+    """Extract text from an uploaded PowerPoint presentation."""
+
+    try:
+        pptx_bytes = uploaded_file.getvalue()
+        presentation = Presentation(BytesIO(pptx_bytes))
+
+        total_slides = len(presentation.slides)
+
+        if total_slides == 0:
+            raise ValueError("The uploaded PowerPoint is empty.")
+
+        if total_slides > MAX_PDF_PAGES:
+            raise ValueError(
+                f"Presentation has {total_slides} slides. "
+                f"Maximum allowed slides: {MAX_PDF_PAGES}."
+            )
+
+        extracted_slides = []
+
+        for slide_number, slide in enumerate(
+            presentation.slides, start=1
+        ):
+            slide_text = []
+
+            for shape in slide.shapes:
+                if shape.has_text_frame:
+                    text = shape.text.strip()
+                    if text:
+                        slide_text.append(text)
+
+                if shape.has_table:
+                    for row in shape.table.rows:
+                        cells = [
+                            cell.text.strip()
+                            for cell in row.cells
+                            if cell.text.strip()
+                        ]
+                        if cells:
+                            slide_text.append(" | ".join(cells))
+
+            if slide_text:
+                extracted_slides.append(
+                    f"\n--- Slide {slide_number} ---\n"
+                    + "\n".join(slide_text)
+                )
+
+        extracted_text = "\n".join(extracted_slides).strip()
+
+        if not extracted_text:
+            raise ValueError(
+                "No readable text found in this PowerPoint."
+            )
+
+        return extracted_text, total_slides
+
+    except Exception as error:
+        raise RuntimeError(
+            f"PowerPoint processing failed: {str(error)}"
+        ) from error
+
+
 def split_text_into_chunks(text, chunk_size=6000, overlap=500):
-    """
-    Split long text into smaller overlapping chunks.
-    """
+    """Split long text into smaller overlapping chunks."""
 
     if not text or not text.strip():
         return []
@@ -73,7 +128,6 @@ def split_text_into_chunks(text, chunk_size=6000, overlap=500):
     while start < text_length:
         end = min(start + chunk_size, text_length)
 
-        # Try to end at a word boundary.
         if end < text_length:
             boundary = text.rfind(" ", start, end)
 
@@ -91,3 +145,4 @@ def split_text_into_chunks(text, chunk_size=6000, overlap=500):
         start = end - overlap
 
     return chunks
+```
