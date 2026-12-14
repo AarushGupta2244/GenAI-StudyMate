@@ -1,5 +1,3 @@
-?variant="standard" id="83621"}
-```python
 from io import BytesIO
 from pypdf import PdfReader
 from pptx import Presentation
@@ -145,4 +143,3 @@ def split_text_into_chunks(text, chunk_size=6000, overlap=500):
         start = end - overlap
 
     return chunks
-```
